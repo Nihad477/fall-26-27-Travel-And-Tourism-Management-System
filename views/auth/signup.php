@@ -1,22 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Create a TRAVESTRO account as a traveller, tour guide or service provider">
-    <title>Create account | TRAVESTRO</title>
-    <link rel="stylesheet" href="css/style.css">
-</head>
-
-<body>
-
+<?php
+/* views/auth/signup.php  -  Create account (Member 4)
+   Day 1: the HTML from the old signup.html. Day 2 adds the PHP checks. */
+require __DIR__ . "/../partials/header.php";
+?>
     <div class="auth-page">
 
         <aside class="auth-side">
-            <img src="image/side-traveller.jpg" alt="Traveller with a backpack at the beach" class="side-photo"
+            <img src="images/side-traveller.jpg" alt="Traveller with a backpack at the beach" class="side-photo"
                 id="sidePhoto">
-            <a href="index.html" class="logo">TRAVE<span>STRO</span></a>
+            <a href="index.php" class="logo">TRAVE<span>STRO</span></a>
         </aside>
 
         <main class="auth-main">
@@ -198,15 +190,10 @@
                     </div>
                 </form>
 
-                <p class="switch-line">Already a member? <a href="signin.html">Sign in</a></p>
+                <p class="switch-line">Already a member? <a href="index.php?page=signin">Sign in</a></p>
             </div>
         </main>
 
     </div>
 
-    <script src="js/records.js"></script>
-    <script src="js/helpers.js"></script>
-    <script src="js/signup.js"></script>
-</body>
-
-</html>
+<?php require __DIR__ . "/../partials/footer.php"; ?>
