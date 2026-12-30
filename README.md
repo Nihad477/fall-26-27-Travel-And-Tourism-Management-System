@@ -62,6 +62,6 @@ travestro/
 | Member | Role in the system |
 |---|---|
 | B M NIHAD ALIM (Leader) | Admin, foundation, database |
-| Member 2 | Traveller + home page |
+| MOHAMMAD AQIL SHAFIYEE (24-57523-2) | Traveller + home page |
 | Member 3 | Tour Guide + sign in |
 | Member 4 | Service Provider + sign up |
