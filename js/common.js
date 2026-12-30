@@ -1,3 +1,11 @@
+/* =====================================================================
+   common.js  -  JavaScript used by every page (was helpers.js)
+   ---------------------------------------------------------------------
+   Money and date helpers, the same checks the PHP models do, error
+   messages beside fields, the toast and the coloured status tags.
+   The data now comes from MySQL, so records.js is gone.
+   ===================================================================== */
+
 function money(amount) {
     return "৳" + Math.round(amount).toLocaleString("en-US");
 }
@@ -29,37 +37,10 @@ function shortDay(dateText) {
     return names[new Date(dateText + "T00:00:00").getDay()];
 }
 
-function nextId(list) {
-    let biggest = 0;
-    for (let i = 0; i < list.length; i++) {
-        if (list[i].id > biggest) {
-            biggest = list[i].id;
-        }
-    }
-    return biggest + 1;
-}
-
 function removeAt(list, index) {
     return list.slice(0, index).concat(list.slice(index + 1));
 }
 
-
-function indexById(list, id) {
-    for (let i = 0; i < list.length; i++) {
-        if (list[i].id === id) {
-            return i;
-        }
-    }
-    return -1;
-}
-
-function getById(list, id) {
-    let index = indexById(list, id);
-    if (index === -1) {
-        return null;
-    }
-    return list[index];
-}
 
 function hasText(text, keyword) {
     return String(text).toLowerCase().indexOf(keyword.trim().toLowerCase()) !== -1;
@@ -243,66 +224,4 @@ function starText(count) {
         }
     }
     return text;
-}
-
-function findAccount(username) {
-    for (let i = 0; i < accounts.length; i++) {
-        if (accounts[i].username === username) {
-            return accounts[i];
-        }
-    }
-    return null;
-}
-
-function findTour(id) {
-    return getById(tours, id);
-}
-
-function findStay(id) {
-    return getById(stays, id);
-}
-
-function roleName(role) {
-    switch (role) {
-        case "traveler":
-            return "Traveller";
-        case "guide":
-            return "Tour Guide";
-        case "provider":
-            return "Service Provider";
-        default:
-            return "Admin";
-    }
-}
-
-function openPanel(number) {
-    let links = document.getElementsByClassName("menu-link");
-    let panels = document.getElementsByClassName("panel");
-
-    for (let i = 0; i < links.length; i++) {
-        if (i === number) {
-            links[i].className = "menu-link current";
-            panels[i].className = "panel";
-        } else {
-            links[i].className = "menu-link";
-            panels[i].className = "panel hidden";
-        }
-    }
-
-    document.getElementById("panelTitle").innerHTML = links[number].innerHTML;
-}
-
-function openPanel1() { openPanel(0); }
-function openPanel2() { openPanel(1); }
-function openPanel3() { openPanel(2); }
-function openPanel4() { openPanel(3); }
-
-function setupSidebar() {
-    let links = document.getElementsByClassName("menu-link");
-    links[0].addEventListener("click", openPanel1);
-    links[1].addEventListener("click", openPanel2);
-    links[2].addEventListener("click", openPanel3);
-    links[3].addEventListener("click", openPanel4);
-
-    document.getElementById("todayText").innerHTML = new Date().toDateString();
 }
