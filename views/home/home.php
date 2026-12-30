@@ -1,24 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="TRAVESTRO - find guided tours, stays and transport across Bangladesh">
-    <title>TRAVESTRO | Explore Bangladesh</title>
-    <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-
-    <header class="site-top">
-        <a href="index.html" class="logo">TRAVE<span>STRO</span></a>
-        <nav class="site-links">
-            <a href="#tours">Tours</a>
-            <a href="#how">How it works</a>
-            <a href="#join">Join us</a>
-            <a href="signin.html">Sign in</a>
-            <a href="signup.html" class="btn btn-coral btn-mini">Create account</a>
-        </nav>
-    </header>
+<?php
+/* views/home/home.php  -  The public home page (Member 2)
+   Day 1: the HTML from the old index.html. Day 2 adds the live tour search. */
+require __DIR__ . "/../partials/site_top.php";
+?>
 
     <section class="hero">
         <div>
@@ -35,15 +19,15 @@
 
         <div class="postcards">
             <div class="postcard one">
-                <img src="image/postcard-sreemangal.jpg" alt="Tea garden in Sreemangal at sunrise">
+                <img src="images/postcard-sreemangal.jpg" alt="Tea garden in Sreemangal at sunrise">
                 <span class="postcard-label"><strong>Sreemangal</strong>Tea hills</span>
             </div>
             <div class="postcard two">
-                <img src="image/postcard-saintmartin.jpg" alt="Boats on the clear sea at Saint Martin">
+                <img src="images/postcard-saintmartin.jpg" alt="Boats on the clear sea at Saint Martin">
                 <span class="postcard-label"><strong>Saint Martin</strong>Coral beach</span>
             </div>
             <div class="postcard three">
-                <img src="image/postcard-bandarban.jpg" alt="Boat in a green canyon in Bandarban">
+                <img src="images/postcard-bandarban.jpg" alt="Boat in a green canyon in Bandarban">
                 <span class="postcard-label"><strong>Bandarban</strong>Mountain trek</span>
             </div>
         </div>
@@ -131,28 +115,9 @@
                     <p>Manage accounts, approve new service providers, answer support tickets and run promo codes.</p>
                 </div>
             </div>
-            <p><a href="signup.html" class="btn btn-coral">Join TRAVESTRO</a></p>
+            <p><a href="index.php?page=signup" class="btn btn-coral">Join TRAVESTRO</a></p>
         </section>
 
     </main>
 
-    <footer class="site-foot">
-        <div>
-            <a href="index.html" class="logo">TRAVE<span>STRO</span></a>
-            <p>A tourism and tourist management system built for CSC 3215 Web Technologies.</p>
-        </div>
-        <div>
-            <h4>Visit us</h4>
-            <p>408/1 Kuratoli Road<br>Khilkhet, Dhaka 1229<br>hello@travestro.com</p>
-        </div>
-        <div>
-            <h4>Help desk</h4>
-            <p>Sat - Thu: 10 AM - 8 PM<br>Friday: closed<br>Hotline: 09610-000000</p>
-        </div>
-    </footer>
-
-    <script src="js/records.js"></script>
-    <script src="js/helpers.js"></script>
-    <script src="js/home.js"></script>
-</body>
-</html>
+<?php require __DIR__ . "/../partials/site_bottom.php"; ?>
