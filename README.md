@@ -61,7 +61,7 @@ travestro/
 
 | Member | Role in the system |
 |---|---|
-| B M NIHAD ALIM (Leader) | Admin, foundation, database |
+| B M NIHAD ALIM (Leader) {23-55295-3} | Admin, foundation, database |
 | Member 2 | Traveller + home page |
-| Member 3 | Tour Guide + sign in |
+| TARANNUM AFRIN AFIA {23-55324-3} | Tour Guide + sign in |
 | Member 4 | Service Provider + sign up |
