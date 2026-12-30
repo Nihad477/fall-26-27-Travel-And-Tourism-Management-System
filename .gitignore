@@ -1,0 +1,10 @@
+# Each member keeps their own database settings (copy config.example.php)
+config/config.php
+
+# The error log is different on every computer
+logs/*.log
+
+# Word and system temp files
+~$*
+*.tmp
+.DS_Store
