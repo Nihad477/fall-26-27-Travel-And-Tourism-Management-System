@@ -68,10 +68,10 @@ function isValidName(string $name): bool
     return preg_match("/^[a-zA-Z-' .]+$/", $name) === 1;
 }
 
-// 4 to 20 letters, numbers or _
+// 4 to 15 letters, numbers or _ (the same rule as isUsername() in common.js)
 function isValidUsername(string $username): bool
 {
-    return preg_match("/^[a-zA-Z0-9_]{4,20}$/", $username) === 1;
+    return preg_match("/^[a-zA-Z0-9_]{4,15}$/", $username) === 1;
 }
 
 function isValidEmail(string $email): bool
