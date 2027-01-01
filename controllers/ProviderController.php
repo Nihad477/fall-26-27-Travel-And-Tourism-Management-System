@@ -5,10 +5,13 @@
    Owner: Member 4.
    index.php?page=rooms            the table + an empty "Add" form
    index.php?page=rooms&edit=3     the same page with room 3 in the form
+   index.php?page=requests         accept or decline room requests
+   index.php?page=calendar         7 nights per room; a click blocks or frees a night
    The rooms table and its live search come from js/rooms.js + api/rooms.php.
    ===================================================================== */
 
 require_once __DIR__ . "/../models/Room.php";
+require_once __DIR__ . "/../models/Booking.php";
 
 // index.php?page=rooms
 function myRooms(): void
@@ -94,23 +97,73 @@ function removeRoom(int $roomId, int $providerId): void
     redirect("rooms");
 }
 
-// index.php?page=requests  (Day 4)
+// index.php?page=requests   (filters: &q=...&status=Waiting)
 function bookingRequests(): void
 {
     requireRole("Provider");
+    $me = currentUserId();
+
+    if ($_SERVER["REQUEST_METHOD"] === "POST") {
+        $request = findProviderRequest((int) postValue("request_id"), $me);
+        $answer = postValue("answer");
+
+        if ($request === null) {
+            setMessage("This request does not exist.", "bad");
+        } elseif ($answer === "accept") {
+            $problem = whyCannotAccept($request);
+            if ($problem !== "") {
+                setMessage($problem, "bad");
+            } else {
+                setRequestStatus($request["request_id"], "Accepted");
+                addLog("Accepted the request of " . $request["guest"] . " for " . $request["title"]);
+                setMessage("Accepted " . $request["guest"] . ". " . $request["nights"] . " night(s) are now booked in the calendar.");
+            }
+        } elseif ($answer === "decline" && $request["status"] === "Waiting") {
+            setRequestStatus($request["request_id"], "Declined");
+            addLog("Declined the request of " . $request["guest"] . " for " . $request["title"]);
+            setMessage("Declined " . $request["guest"] . ".", "info");
+        }
+        redirect("requests");
+    }
+
+    $keyword = getValue("q");
+    $status = getValue("status");
+    if (!in_array($status, REQUEST_STATUSES, true)) {
+        $status = "";
+    }
+
+    $requests = providerRequests($me, $keyword, $status);
+    $counts = requestCounts($me);
     $title = "Booking Requests";
     $role = "Provider";
     $scripts = [];
     require __DIR__ . "/../views/provider/requests.php";
 }
 
-// index.php?page=calendar  (Day 4)
+// index.php?page=calendar&start=2027-01-05   (7 nights from start, default today)
+// Clicking a night is handled by js/calendar.js + api/nights.php (JSON).
 function roomCalendar(): void
 {
     requireRole("Provider");
+    $me = currentUserId();
+
+    $start = getValue("start");
+    if (!isValidDate($start)) {
+        $start = date("Y-m-d");
+    }
+    $days = [];
+    for ($i = 0; $i < 7; $i++) {
+        $days[] = date("Y-m-d", strtotime($start . " +" . $i . " days"));
+    }
+
+    $rooms = searchRooms($me, "", "", "");
+    $taken = takenNights($me, $days[0], $days[6]);
+    $previous = date("Y-m-d", strtotime($start . " -7 days"));
+    $next = date("Y-m-d", strtotime($start . " +7 days"));
+
     $title = "Room Calendar";
     $role = "Provider";
-    $scripts = [];
+    $scripts = ["calendar.js"];
     require __DIR__ . "/../views/provider/calendar.php";
 }
 
