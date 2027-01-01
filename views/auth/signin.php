@@ -1,19 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Sign in to TRAVESTRO">
-    <title>Sign in | TRAVESTRO</title>
-    <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-
+<?php
+require __DIR__ . "/../partials/header.php";
+?>
     <div class="auth-page">
 
         <aside class="auth-side">
-            <img src="image/side-signin.jpg" alt="Backpack on a mountain top" class="side-photo">
-            <a href="index.html" class="logo">TRAVE<span>STRO</span></a>
+            <img src="images/side-signin.jpg" alt="Backpack on a mountain top" class="side-photo">
+            <a href="index.php" class="logo">TRAVE<span>STRO</span></a>
         </aside>
 
         <main class="auth-main">
@@ -39,11 +31,11 @@
                     <div class="form-buttons">
                         <button type="submit" class="btn btn-coral">Sign in</button>
                         <button type="button" id="peekBtn" class="btn btn-light">Show password</button>
-                        <a href="index.html" class="btn btn-ghost">Back to home</a>
+                        <a href="index.php" class="btn btn-ghost">Back to home</a>
                     </div>
                 </form>
 
-                <p class="switch-line">New here? <a href="signup.html">Create an account</a></p>
+                <p class="switch-line">New here? <a href="index.php?page=signup">Create an account</a></p>
 
                 <div class="demo-list">
                     <strong>Demo accounts</strong>
@@ -61,8 +53,4 @@
 
     </div>
 
-    <script src="js/records.js"></script>
-    <script src="js/helpers.js"></script>
-    <script src="js/signin.js"></script>
-</body>
-</html>
+<?php require __DIR__ . "/../partials/footer.php"; ?>
