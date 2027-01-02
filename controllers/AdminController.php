@@ -9,10 +9,15 @@
    index.php?page=accounts            the table + an empty "Add" form
    index.php?page=accounts&edit=5     the same page with account 5 in the form
    index.php?page=approvals           waiting accounts + the decision form
+   index.php?page=tickets             tickets (js/tickets.js + api/tickets.php)
+   index.php?page=promos              promo codes + the code tester (api/promos.php)
+   index.php?page=log&q=...&who=Guide&days=7   the activity log (a GET form)
    The accounts table and its live search come from js/accounts.js + api/accounts.php.
    ===================================================================== */
 
 require_once __DIR__ . "/../models/Decision.php";
+require_once __DIR__ . "/../models/Ticket.php";
+require_once __DIR__ . "/../models/Promo.php";
 
 // index.php?page=accounts
 function manageAccounts(): void
@@ -140,22 +145,90 @@ function approvalDesk(): void
     require __DIR__ . "/../views/admin/approvals.php";
 }
 
-// index.php?page=tickets  (Day 4)
+// index.php?page=tickets
+// The list and the status changes work through js/tickets.js + api/tickets.php.
+// Only removing a resolved ticket is a normal form.
 function supportTickets(): void
 {
     requireRole("Admin");
+
+    if ($_SERVER["REQUEST_METHOD"] === "POST") {
+        $ticketId = (int) postValue("delete_id");
+        if (deleteResolvedTicket($ticketId)) {
+            addLog("Removed resolved ticket #" . $ticketId);
+            setMessage("Ticket #" . $ticketId . " removed.", "info");
+        } else {
+            setMessage("Only a resolved ticket can be removed.", "bad");
+        }
+        redirect("tickets");
+    }
+
     $title = "Support Tickets";
     $role = "Admin";
-    $scripts = [];
+    $scripts = ["tickets.js"];
     require __DIR__ . "/../views/admin/tickets.php";
 }
 
-// index.php?page=promos  (Day 4)
+// index.php?page=promos
 function promoCodes(): void
 {
     requireRole("Admin");
+    $promo = ["code" => "", "percent" => "", "starts_on" => "", "ends_on" => "", "note" => ""];
+    $errors = [];
+
+    if ($_SERVER["REQUEST_METHOD"] === "POST") {
+        if (isset($_POST["delete_id"])) {
+            $code = deletePromo((int) postValue("delete_id"));
+            if ($code !== null) {
+                addLog("Deleted the promo code " . $code);
+                setMessage($code . " deleted.", "info");
+            }
+            redirect("promos");
+        }
+
+        $promo = [
+            "code"      => strtoupper(postValue("code")),
+            "percent"   => postValue("percent"),
+            "starts_on" => postValue("starts_on"),
+            "ends_on"   => postValue("ends_on"),
+            "note"      => postValue("note"),
+        ];
+        $errors = validatePromo($promo);
+        if (count($errors) === 0) {
+            addPromo($promo);
+            addLog("Added the promo code " . $promo["code"]);
+            setMessage("Promo code " . $promo["code"] . " added.");
+            redirect("promos");
+        }
+    }
+
+    $promos = allPromos();
     $title = "Promo Codes";
     $role = "Admin";
-    $scripts = [];
+    $scripts = ["promos.js"];
     require __DIR__ . "/../views/admin/promos.php";
+}
+
+// index.php?page=log&q=approved&who=Admin&days=7
+// Reading the log changes nothing, so the filters are a GET form.
+function activityLog(): void
+{
+    requireRole("Admin");
+
+    $keyword = getValue("q");
+    $who = getValue("who");
+    if (!in_array($who, ["Admin", "Traveller", "Guide", "Provider", "Visitor"], true)) {
+        $who = "";
+    }
+    $days = (int) getValue("days");
+    if (!in_array($days, [1, 7, 30], true)) {
+        $days = 0;
+    }
+
+    $rows = searchLog($keyword, $who, $days);
+    $counts = logCounts();
+    $title = "Activity Log";
+    $role = "Admin";
+    $scripts = [];
+    require __DIR__ . "/../views/admin/log.php";
 }
