@@ -1,6 +1,6 @@
 <?php
 /* views/admin/tickets.php  -  Support Tickets (the Leader)
-   Day 1: the HTML from the old admin.html. Later days fill it from MySQL. */
+   The tiles and the ticket cards come from js/tickets.js (api/tickets.php). */
 require __DIR__ . "/../partials/dash_top.php";
 ?>
             <section class="panel" id="panelTickets">
@@ -30,7 +30,9 @@ require __DIR__ . "/../partials/dash_top.php";
                             <option>Low</option>
                         </select>
                     </div>
-                    <div id="ticketList"></div>
+                    <div id="ticketList"><p class="muted">Loading tickets...</p></div>
+                    <!-- The status changes (JSON) and the Remove buttons send this token (CSRF) -->
+                    <input type="hidden" id="csrfToken" value="<?= csrfToken() ?>">
                 </div>
             </section>
 <?php require __DIR__ . "/../partials/dash_bottom.php"; ?>

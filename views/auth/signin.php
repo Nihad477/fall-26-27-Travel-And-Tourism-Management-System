@@ -1,4 +1,5 @@
 <?php
+
 require __DIR__ . "/../partials/header.php";
 ?>
     <div class="auth-page">
@@ -13,24 +14,36 @@ require __DIR__ . "/../partials/header.php";
                 <h1>Sign in</h1>
                 <p class="muted">Use your username or your email address.</p>
 
-                <div id="signinNotice" class="notice hidden"></div>
+                <?php require __DIR__ . "/../partials/message.php"; ?>
+                <?php if ($notice !== ""): ?>
+                    <div id="signinNotice" class="notice bad"><?= htmlspecialchars($notice) ?></div>
+                <?php else: ?>
+                    <div id="signinNotice" class="notice hidden"></div>
+                <?php endif; ?>
 
-                <form id="signinForm" method="get" novalidate>
+                <form id="signinForm" method="post" action="index.php?page=signin" novalidate onsubmit="return validateSignin()">
+                    <input type="hidden" name="csrf" value="<?= csrfToken() ?>">
+
                     <div class="field">
                         <label for="loginId">Username or email</label>
-                        <input type="text" id="loginId" placeholder="e.g. traveler">
-                        <small class="field-error" id="loginIdError"></small>
+                        <input type="text" id="loginId" name="login" maxlength="100" placeholder="e.g. traveler" value="<?= htmlspecialchars($login) ?>">
+                        <small class="field-error" id="loginIdError"><?= htmlspecialchars($errors["loginId"] ?? "") ?></small>
                     </div>
 
                     <div class="field">
                         <label for="loginPass">Password</label>
-                        <input type="password" id="loginPass" placeholder="Your password">
-                        <small class="field-error" id="loginPassError"></small>
+                        
+                        <input type="password" id="loginPass" name="password" maxlength="72" placeholder="Your password">
+                        <small class="field-error" id="loginPassError"><?= htmlspecialchars($errors["loginPass"] ?? "") ?></small>
+                    </div>
+
+                    <div class="field">
+                        <label class="check"><input type="checkbox" name="remember" value="yes"<?php if ($remember) echo " checked"; ?>> Remember my username for 30 days</label>
                     </div>
 
                     <div class="form-buttons">
                         <button type="submit" class="btn btn-coral">Sign in</button>
-                        <button type="button" id="peekBtn" class="btn btn-light">Show password</button>
+                        <button type="button" id="peekBtn" class="btn btn-light" onclick="togglePassword()">Show password</button>
                         <a href="index.php" class="btn btn-ghost">Back to home</a>
                     </div>
                 </form>
