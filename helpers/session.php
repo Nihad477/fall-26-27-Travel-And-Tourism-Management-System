@@ -20,6 +20,23 @@ function startSession(): void
     session_start();
 }
 
+// Signs the user out after 30 minutes without any page or API request
+const IDLE_LIMIT = 30 * 60;
+
+function checkIdleTimeout(): void
+{
+    if (!isLoggedIn()) {
+        return;
+    }
+    $lastSeen = $_SESSION["last_seen"] ?? time();
+    if (time() - $lastSeen > IDLE_LIMIT) {
+        logoutUser();
+        setMessage("You were signed out after 30 minutes without activity. Please sign in again.", "info");
+        return;
+    }
+    $_SESSION["last_seen"] = time();
+}
+
 /* ---------- Who is signed in? ---------- */
 
 function isLoggedIn(): bool
@@ -40,6 +57,7 @@ function loginUser(array $user): void
     $_SESSION["full_name"] = $user["full_name"];
     $_SESSION["role"]      = $user["role"];
     $_SESSION["csrf"]      = bin2hex(random_bytes(32));
+    $_SESSION["last_seen"] = time();
 }
 
 function logoutUser(): void
@@ -70,7 +88,10 @@ function currentUser(): ?array
 function requireLogin(): void
 {
     if (currentUser() === null) {
-        setMessage("Please sign in first.", "info");
+        // Keep a message that is already waiting (e.g. the idle sign out)
+        if (!isset($_SESSION["msg"])) {
+            setMessage("Please sign in first.", "info");
+        }
         redirect("signin");
     }
 }
