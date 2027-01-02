@@ -13,6 +13,7 @@ function getMenu(string $role): array
                 "approvals" => "Approval Desk",
                 "tickets"   => "Support Tickets",
                 "promos"    => "Promo Codes",
+                "log"       => "Activity Log",
             ];
         case "Traveller":
             return [

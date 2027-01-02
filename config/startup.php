@@ -50,5 +50,10 @@ function handleError(Throwable $error): void
 }
 set_exception_handler("handleError");
 
+// ---------- Security headers (sent before any HTML) ----------
+header("X-Frame-Options: DENY");             // no other site may show our pages in a frame (clickjacking)
+header("X-Content-Type-Options: nosniff");   // the browser must trust our Content-Type, not guess it
+
 // ---------- Session: must start before any HTML is sent ----------
 startSession();
+checkIdleTimeout();

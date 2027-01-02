@@ -36,6 +36,7 @@ switch (currentPage()) {
     case "approvals": approvalDesk();    break;
     case "tickets":   supportTickets();  break;
     case "promos":    promoCodes();      break;
+    case "log":       activityLog();     break;
 
     // Traveller
     case "trips":     myTrips();         break;

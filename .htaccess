@@ -6,3 +6,6 @@ Options -Indexes
 # Visitors may open index.php, api/, css/, js/ and images/ only.
 # The PHP code, the SQL file and the log answer "403 Forbidden".
 RedirectMatch 403 /(config|helpers|controllers|models|views|database|logs)/
+
+# Git's own folder and files like .gitignore are never public
+RedirectMatch 403 /\.(git|gitignore|htaccess)

@@ -42,6 +42,10 @@ function requireApiRole(array $roles): void
 // For programs that call the REST API: Authorization: Bearer <API_KEY>
 function requireToken(): void
 {
+    // The example key from config.example.php is public on GitHub: never accept it
+    if (API_KEY === "" || API_KEY === "change-this-to-a-long-random-key") {
+        sendError("The API key is not set up. Change API_KEY in config/config.php", 503);
+    }
     $header = $_SERVER["HTTP_AUTHORIZATION"] ?? getallheaders()["Authorization"] ?? "";
     if (!hash_equals("Bearer " . API_KEY, $header)) {
         sendError("A valid API key is required", 401);
