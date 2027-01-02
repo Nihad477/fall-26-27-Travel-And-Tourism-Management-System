@@ -7,11 +7,13 @@
    index.php?page=rooms&edit=3     the same page with room 3 in the form
    index.php?page=requests         accept or decline room requests
    index.php?page=calendar         7 nights per room; a click blocks or frees a night
+   index.php?page=seats&bus=2      sell and cancel bus seats
    The rooms table and its live search come from js/rooms.js + api/rooms.php.
    ===================================================================== */
 
 require_once __DIR__ . "/../models/Room.php";
 require_once __DIR__ . "/../models/Booking.php";
+require_once __DIR__ . "/../models/Bus.php";
 
 // index.php?page=rooms
 function myRooms(): void
@@ -167,12 +169,59 @@ function roomCalendar(): void
     require __DIR__ . "/../views/provider/calendar.php";
 }
 
-// index.php?page=seats  (Day 5)
+// index.php?page=seats&bus=2
+// Choosing a bus is a GET form. Selling and cancelling are POST forms.
 function busSeatMap(): void
 {
     requireRole("Provider");
+    $me = currentUserId();
+    $buses = providerBuses($me);
+
+    // The chosen bus: ?bus=ID, otherwise the first one. Only this provider's buses count.
+    $bus = null;
+    $busId = (int) getValue("bus");
+    foreach ($buses as $item) {
+        if ($item["bus_id"] === $busId || ($busId === 0 && $bus === null)) {
+            $bus = $item;
+        }
+    }
+    if ($busId > 0 && $bus === null) {
+        showErrorPage(404, "Bus not found", "You have no bus with the id " . $busId . ".");
+    }
+
+    $sold = $bus !== null ? soldSeats($bus["bus_id"]) : [];
+    $ticket = ["seats" => [], "passenger" => "", "phone" => ""];
+    $errors = [];
+
+    if ($_SERVER["REQUEST_METHOD"] === "POST" && $bus !== null) {
+        $back = "seats&bus=" . $bus["bus_id"];
+
+        if (isset($_POST["cancel_seat"])) {
+            $seat = (int) postValue("cancel_seat");
+            if (isset($sold[$seat])) {
+                cancelSeat($bus["bus_id"], $seat);
+                addLog("Cancelled seat " . $seat . " of " . $bus["name"] . " (" . $bus["travel_date"] . ")");
+                setMessage("Seat " . $seat . " is free again.", "info");
+            }
+            redirect($back);
+        }
+
+        $ticket = [
+            "seats"     => readSeatList(postValue("seats")),
+            "passenger" => postValue("passenger"),
+            "phone"     => postValue("phone"),
+        ];
+        $errors = validateTickets($ticket, $bus, $sold);
+        if (count($errors) === 0) {
+            sellSeats($bus["bus_id"], $ticket);
+            addLog("Sold seat(s) " . implode(", ", $ticket["seats"]) . " of " . $bus["name"] . " to " . $ticket["passenger"]);
+            setMessage($ticket["passenger"] . " got seat(s) " . implode(", ", $ticket["seats"]) . ".");
+            redirect($back);                   // Post/Redirect/Get
+        }
+    }
+
     $title = "Bus Seat Map";
     $role = "Provider";
-    $scripts = [];
+    $scripts = ["seats.js"];
     require __DIR__ . "/../views/provider/seats.php";
 }
