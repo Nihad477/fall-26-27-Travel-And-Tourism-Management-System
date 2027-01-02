@@ -3,6 +3,7 @@
 require_once __DIR__ . "/../models/Tour.php";
 require_once __DIR__ . "/../models/Itinerary.php";
 require_once __DIR__ . "/../models/Review.php";
+require_once __DIR__ . "/../models/Earning.php";
 
 function myTours(): void
 {
@@ -187,6 +188,43 @@ function reviewInbox(): void
 function myEarnings(): void
 {
     requireRole("Guide");
+    $me = currentUserId();
+
+    if ($_SERVER["REQUEST_METHOD"] === "POST") {
+        $trip = findGuideTrip((int) postValue("trip_id"), $me);
+        $newStatus = $trip !== null ? nextTripStatus($trip, postValue("action")) : "";
+
+        if ($newStatus === "") {
+            setMessage("This trip cannot change that way now.", "bad");
+        } else {
+            setTripStatus($trip["trip_id"], $newStatus);
+            addLog("Trip " . $trip["trip_id"] . " of " . $trip["traveller"] . " set to " . $newStatus);
+            setMessage($trip["tour_name"] . " for " . $trip["traveller"] . " is now " . strtolower($newStatus) . ".",
+                $newStatus === "Cancelled" ? "info" : "good");
+        }
+        redirect("earnings");
+    }
+
+    $months = paidMonths($me);
+    $month = getValue("month");
+    if (!in_array($month, $months, true)) {
+        $month = "";
+    }
+    $status = getValue("status");
+    if (!in_array($status, ["Confirmed", "Completed"], true)) {
+        $status = "";
+    }
+
+    $waiting = waitingTrips($me);
+    $paid = paidTrips($me, $month, $status);
+
+    $total = 0;
+    $people = 0;
+    foreach ($paid as $trip) {
+        $total = $total + $trip["value"] * GUIDE_SHARE;
+        $people = $people + $trip["people"];
+    }
+
     $title = "Earnings";
     $role = "Guide";
     $scripts = [];
