@@ -1,4 +1,5 @@
 <?php
+
 require __DIR__ . "/../partials/dash_top.php";
 ?>
             <section class="panel" id="panelEarnings">
